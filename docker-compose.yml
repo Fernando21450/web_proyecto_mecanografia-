@@ -1,0 +1,42 @@
+# MySQL 8 para el backend de Mecanografía.
+#
+# Levantar con `npm run db:up` desde la raíz. El backend espera encontrarlo en
+# localhost:3306, que es lo que declara backend/.env.
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mecanografica-mysql
+    restart: unless-stopped
+
+    # El puerto se vincula a 127.0.0.1 a propósito y no a 0.0.0.0. La base va
+    # con la contraseña vacía (ver backend/.env), así que exponerla en todas las
+    # interfaces dejaría la base abierta a cualquiera en la red local.
+    ports:
+      - '127.0.0.1:3306:3306'
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ''
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_DATABASE: mecanografica
+
+    # utf8mb4 es el único charset que soporta los emojis y algunos símbolos
+    # que usamos en los textos de las lecciones.
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+    volumes:
+      - mysql_datos:/var/lib/mysql
+
+    healthcheck:
+      # El backend no debe arrancar a pedirle la base antes de que MySQL acepte
+      # conexiones: en el primer arranque la inicialización tarda unos segundos.
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql_datos:

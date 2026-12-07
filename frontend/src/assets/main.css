@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+
+/*
+ * Fuentes a escanear, relativas a este archivo (src/assets/).
+ * Tailwind ya las detecta sola, pero declararlas evita depender de esa heurística.
+ */
+@source '../../index.html';
+@source '../**/*.{vue,js}';
+
+/*
+ * Modo oscuro por CLASE en lugar de por prefers-color-scheme.
+ * Así el store de tema puede forzar el modo claro u oscuro a mano.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Base neutra (gris puro, cromaticidad ~0) en escala zinc: encaja con la idea de
+ * que el texto es el protagonista. Los colores con significado (acento, correcto,
+ * incorrecto) sí conservan identidad propia.
+ *
+ * Sin conexión estos valores se mantienen porque usan OKLCH nativo.
+ */
+:root {
+  --fondo: oklch(0.985 0 0);
+  --panel: oklch(1 0 0);
+  --texto: oklch(0.21 0.006 286);
+  --tenue: oklch(0.552 0.016 286);
+  --sutil: oklch(0.708 0.015 286);
+  --borde: oklch(0.92 0.004 286);
+
+  --acento: oklch(0.55 0.15 255);
+  --cursor: var(--acento);
+  --correcto: oklch(0.54 0.13 152);
+  --incorrecto: oklch(0.55 0.2 27);
+  --extra: oklch(0.55 0.2 27);
+  --pendiente: oklch(0.62 0.014 286);
+}
+
+.dark {
+  --fondo: oklch(0.141 0.005 286);
+  --panel: oklch(0.21 0.006 286);
+  --texto: oklch(0.985 0 0);
+  --tenue: oklch(0.708 0.015 286);
+  --sutil: oklch(0.552 0.016 286);
+  --borde: oklch(0.37 0.013 286);
+
+  --acento: oklch(0.7 0.14 255);
+  --cursor: var(--acento);
+  --correcto: oklch(0.72 0.16 150);
+  --incorrecto: oklch(0.65 0.19 25);
+  --extra: oklch(0.65 0.19 25);
+  --pendiente: oklch(0.45 0.012 286);
+}
+
+/*
+ * `inline` hace que las utilidades usen directamente el valor de la variable,
+ * que es lo que permite que el mismo token cambie al alternar .dark.
+ */
+@theme inline {
+  /* Tipografías: JetBrains Mono para el test, Inter para la interfaz. */
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Arial,
+    sans-serif;
+
+  /* Superficies y texto */
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-texto: var(--texto);
+  --color-tenue: var(--tenue);
+  --color-sutil: var(--sutil);
+  --color-borde: var(--borde);
+
+  /* Acento y colores del test de tecleo */
+  --color-acento: var(--acento);
+  --color-cursor: var(--cursor);
+  --color-correcto: var(--correcto);
+  --color-incorrecto: var(--incorrecto);
+  --color-extra: var(--extra);
+  --color-pendiente: var(--pendiente);
+}
+
+/*
+ * Contenedor centrado y compartido por todas las vistas, para no repetir
+ * "mx-auto max-w-6xl px-8" en cada plantilla.
+ */
+@utility contenedor {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+@theme {
+  /*
+   * Cursor del test de tecleo.
+   *
+   * Anima únicamente el `box-shadow` inset por dos motivos: la barra parpadea
+   * sin que el carácter que tiene debajo se vuelva transparente, y al no
+   * ocupar espacio la animación no desplaza el texto al moverse el cursor.
+   */
+  --animate-parpadeo-cursor: parpadeo-cursor 1.1s steps(1, end) infinite;
+
+  @keyframes parpadeo-cursor {
+    0%,
+    45% {
+      box-shadow: inset 2px 0 0 0 var(--cursor);
+    }
+    50%,
+    100% {
+      box-shadow: inset 2px 0 0 0 transparent;
+    }
+  }
+}
+
+/** Cursor: barra vertical de 2 px que no altera el flujo del texto. */
+@utility cursor-borde {
+  animation: var(--animate-parpadeo-cursor);
+}
+
+@layer base {
+  /* Que los controles nativos (scrollbars, formularios) sigan al tema */
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--acento);
+    color: var(--panel);
+  }
+}
